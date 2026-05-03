@@ -1,0 +1,482 @@
+/* ============================================================
+   Volleyball Analytics — Results Page (Dark Theme)
+   All rules are scoped under .results-section so they don't
+   bleed into other views (landing, processing, error).
+
+   Strategy: redefine CSS variables at the .results-section
+   root so every child component that reads var(--glass-bg),
+   var(--text-primary), etc. automatically gets dark values.
+   Hard-coded rgba overrides follow for anything that doesn't
+   use a variable.
+   ============================================================ */
+
+/* ── Body + parent container dark override ───────────────── */
+body:has(.results-section),
+body:has(.results-section) .app,
+body:has(.results-section) .app-main {
+  background: #0a0a0a;
+  background-image: none;
+}
+
+/* Remove app-main's default 2rem padding so the header bar
+   can span full width — we add padding back on .results-dashboard */
+body:has(.results-section) .app-main {
+  padding: 0;
+  max-width: none;
+}
+
+/* ── CSS variable overrides (dark palette) ───────────────── */
+.results-section {
+  background: #0a0a0a;
+  min-height: 100vh;
+  color: rgba(255, 255, 255, 0.9);
+
+  --bg-color:      #0d0d0d;
+  --card-bg:       rgba(255, 255, 255, 0.04);
+  --text-primary:  rgba(255, 255, 255, 0.9);
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --border-color:  rgba(255, 255, 255, 0.08);
+  --glass-bg:      rgba(255, 255, 255, 0.04);
+  --glass-border:  rgba(255, 255, 255, 0.08);
+  --glass-shadow:  0 4px 24px rgba(0, 0, 0, 0.5);
+  --glass-blur:    14px;
+  --hover-bg:      rgba(255, 255, 255, 0.06);
+  --primary-color: #3b82f6;
+  --primary-hover: #2563eb;
+}
+
+/* Reset the default white button background (set in index.css)
+   for everything inside the results section. Specific button
+   classes override this as needed. */
+.results-section button {
+  background-color: transparent;
+  color: inherit;
+  border-color: transparent;
+}
+
+/* Restore explicit colors that the blanket button reset wipes out */
+.results-section .fb-btn {
+  color: var(--text-secondary);
+  border-color: var(--border-color);
+}
+
+.results-section .snapshot-indicator {
+  color: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.results-section .snapshot-indicator:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ── Results header (VOLITIX topnav bar) ─────────────────── */
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  margin-bottom: 0;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.results-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.results-nav-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.results-nav-wordmark {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.9);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.results-header-divider {
+  display: inline-block;
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  flex-shrink: 0;
+}
+
+.results-header-filename {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.results-header-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* ── New upload button ───────────────────────────────────── */
+.results-section .new-upload-btn {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.results-section .new-upload-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ── Dashboard padding ───────────────────────────────────── */
+.results-section .results-dashboard {
+  padding: 1.5rem 2rem 4rem;
+}
+
+/* ── Sub-component headings ──────────────────────────────── */
+.results-section h3,
+.results-section h4 {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ── Glass card overrides ────────────────────────────────── */
+/* The .glass-card base already reads from --glass-bg etc.,
+   but box-shadow and border need explicit dark values. */
+.results-section .glass-card,
+.results-section .stats-container,
+.results-section .timeline-container,
+.results-section .court-config-container,
+.results-section .analytics-section,
+.results-section .video-player {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* ── Video player ────────────────────────────────────────── */
+.results-section .video-time-display {
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ── Stats table ─────────────────────────────────────────── */
+.results-section .stats-table th,
+.results-section .stats-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.results-section .stats-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ── Stat cards (advanced UI) ────────────────────────────── */
+.results-section .stat-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.results-section .stat-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Timeline ────────────────────────────────────────────── */
+.results-section .timeline-bar {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.results-section .event-item {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.results-section .event-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Cross-validation warning banners */
+.results-section .cv-warning,
+.results-section [class*="cv-warning"] {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.22);
+}
+
+/* ── DetectionAnalytics ──────────────────────────────────── */
+.results-section .da-header {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.results-section .da-header:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.results-section .da-header--expanded {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.results-section .da-body {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.results-section .da-hist-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.results-section .da-table-th {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.results-section .da-table-td {
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+.results-section .da-regulation-notice {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.22);
+}
+
+.results-section .da-regulation-tag {
+  background: rgba(99, 102, 241, 0.15);
+}
+
+/* ── CourtConfig ─────────────────────────────────────────── */
+.results-section .court-config-container {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Snapshot (View Frame) modal ─────────────────────────── */
+.results-section .snapshot-modal {
+  background-color: #1a1a1a;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.results-section .snapshot-header {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.results-section .snapshot-details {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.results-section .snapshot-feedback {
+  background-color: rgba(0, 0, 0, 0.3);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Inference warnings accordion (dark theme) ───────────── */
+.results-section .inference-inferred {
+  background: rgba(167, 139, 250, 0.12);
+  color: #c4b5fd;
+  border-color: rgba(167, 139, 250, 0.3);
+}
+
+.results-section .inference-service {
+  background: rgba(245, 158, 11, 0.1);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+.results-section .inference-merge {
+  background: rgba(148, 163, 184, 0.1);
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.results-section .inference-group-title {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.results-section .inference-item-time {
+  color: #60a5fa;
+}
+
+.results-section .inference-item-desc {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.results-section .inference-item-detail {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.results-section .inference-item.clickable:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.results-section .inference-warnings-body {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ── Native <select> dark override ──────────────────────── */
+/* Windows renders native selects with system colors regardless of CSS variables.
+   appearance:none + explicit values + SVG arrow fixes the closed state.        */
+.results-section select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #1e1e2e;
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 5px;
+  padding: 0.28rem 2rem 0.28rem 0.55rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  transition: border-color 0.15s;
+}
+
+.results-section select:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.results-section select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+.results-section select option {
+  background-color: #1e1e2e;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ── Service Override Panel (dark theme) ────────────────── */
+.results-section .service-override-panel {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.results-section .sop-title {
+  color: #fbbf24;
+}
+
+.results-section .sop-info {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.results-section .sop-confidence {
+  color: #fbbf24;
+}
+
+.results-section .sop-auto-note {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+}
+
+.results-section .sop-confirmed {
+  background: rgba(34, 197, 94, 0.15);
+  color: #86efac;
+}
+
+.results-section .sop-dismissed {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+}
+
+.results-section .sop-suspicious {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fcd34d;
+}
+
+.results-section .sop-undo-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.results-section .sop-undo-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.results-section .sop-edit-state {
+  color: #60a5fa;
+}
+
+.results-section .sop-edit-state:hover {
+  color: #93c5fd;
+}
+
+.results-section .scp-close {
+  color: rgba(255, 255, 255, 0.55);
+  background: transparent;
+}
+
+.results-section .scp-close:hover {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ── Rally Intelligence ──────────────────────────────────── */
+.results-section .ri-kpi-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ── RallyEventTable (dark theme) ────────────────────────── */
+.results-section .ret-flag {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.25);
+  color: #fcd34d;
+}
+
+.results-section .ret-flag--minor {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.results-section .ret-td--empty {
+  background: transparent;
+}
+
+.results-section .ret-td--cell:hover .ret-cell-icon {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+}
+
+/* ── Scrollbar in analytics panel ────────────────────────── */
+.results-section .analytics-panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+.results-section .analytics-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.results-section .analytics-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.results-section .analytics-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}

@@ -1,27 +1,140 @@
-# video and image files.
-*.mov
-*.mp4
-*.webm
-*.mkv
-*.csv
-*.png
-*.ipynb_checkpoints
-*.pyc
-*.xml
-
-# tensorflow - pytorch model weights
-*.pt
-*.tb
-*.h5
-
-# IDE files
-.idea
-
-# Environments
+# ─────────────────────────────────────────────
+# Sensitive / Secrets
+# ─────────────────────────────────────────────
 .env
-.venv
-env/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ─────────────────────────────────────────────
+# Python
+# ─────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+pip-wheel-metadata/
+*.dist-info/
+
+# ─────────────────────────────────────────────
+# Virtual Environments
+# ─────────────────────────────────────────────
+.venv/
 venv/
+env/
 ENV/
 env.bak/
 venv.bak/
+
+# ─────────────────────────────────────────────
+# Database files
+# ─────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ─────────────────────────────────────────────
+# ML Model Weights
+# ─────────────────────────────────────────────
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.h5
+*.pb
+*.tflite
+*.engine
+*.bin
+*.tb
+
+# ─────────────────────────────────────────────
+# Video & Media files
+# ─────────────────────────────────────────────
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.flv
+*.wmv
+
+# ─────────────────────────────────────────────
+# Images (generated/uploaded, not repo assets)
+# ─────────────────────────────────────────────
+uploads/
+
+# ─────────────────────────────────────────────
+# Data directories (large datasets, not source)
+# ─────────────────────────────────────────────
+data/
+*.zip
+*.tar.gz
+*.tar.bz2
+*.7z
+
+# ─────────────────────────────────────────────
+# Frontend
+# ─────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# ─────────────────────────────────────────────
+# IDE & Editor
+# ─────────────────────────────────────────────
+.idea/
+# Keep .vscode/settings.json (Python interpreter + paths) — ignore personal overrides
+.vscode/*.code-workspace
+.vscode/launch.json
+*.swp
+*.swo
+*~
+
+# ─────────────────────────────────────────────
+# Jupyter Notebooks
+# ─────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ─────────────────────────────────────────────
+# OS
+# ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─────────────────────────────────────────────
+# Logs & temp files
+# ─────────────────────────────────────────────
+*.log
+*.tmp
+*.cache
+output/
+
+# ─────────────────────────────────────────────
+# Claude Code (memory + local settings)
+# ─────────────────────────────────────────────
+.claude/
+
+# ─────────────────────────────────────────────
+# Project-specific exclusions
+# ─────────────────────────────────────────────
+# Quarantined dead code (moved here, not deleted — restore by copying back)
+_legacy/
+# Large video collections
+All_videos/
+# Dissertation / personal planning docs
+papers/
+requirments_goal/
+REPORT.md
+# Temporary scratch files
+temp_original_LandingPage.tsx

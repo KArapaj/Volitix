@@ -38,6 +38,11 @@ dependencies = [
     "transformers>=4.52.3",
     "ultralytics>=8.3.144",
     "uvicorn>=0.34.2",
+    "rq>=1.16.0",
+    "redis>=5.0.0",
+    "python-multipart>=0.0.9",
+    "aiofiles>=24.1.0",
+    "alembic>=1.15.0",
 ]
 
 [tool.uv.sources]

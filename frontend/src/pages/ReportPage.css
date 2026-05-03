@@ -1,0 +1,638 @@
+/* ============================================================
+   Volleyball Analytics — Report Page (Dark Theme)
+   Matches the landing page (VOLITIX) aesthetic.
+   ============================================================ */
+
+/* Override body gradient blobs — report page is pure dark */
+body:has(.report-page) {
+  background: #0a0a0a;
+  background-image: none;
+}
+
+.report-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: rgba(255, 255, 255, 0.88);
+  background: #0a0a0a;
+  min-height: 100vh;
+}
+
+/* ── Top Nav ─────────────────────────────────────────────── */
+.report-topnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.report-topnav-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.report-nav-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.report-nav-wordmark {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.9);
+  text-transform: uppercase;
+}
+
+.report-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.report-back-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ── Data Header ─────────────────────────────────────────── */
+.report-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.report-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+  color: rgba(255, 255, 255, 0.95);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.report-meta {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.report-meta span::before {
+  content: '';
+}
+
+.report-header-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.rpt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.rpt-btn-primary {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.rpt-btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+
+.rpt-btn-secondary {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.rpt-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.rpt-btn-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.rpt-btn-active:hover { background: #1d4ed8; border-color: #1d4ed8; }
+
+/* ── Metric Cards ────────────────────────────────────────── */
+.report-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.report-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid var(--card-accent, #3b82f6);
+}
+
+.report-card-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 0.35rem;
+  color: var(--card-accent, #3b82f6);
+}
+
+.report-card-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* ── Sections ────────────────────────────────────────────── */
+.report-section {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 1.5rem;
+}
+
+.report-section h2 {
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin: 0 0 1.25rem;
+  color: rgba(255, 255, 255, 0.9);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* Blue dot label prefix */
+.report-section h2::before {
+  content: '•';
+  color: #2563eb;
+  font-size: 1.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Blue accent line under heading */
+.report-section h2::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, #2563eb, transparent);
+  border-radius: 2px;
+}
+
+/* ── Two-column chart row ───────────────────────────────── */
+.report-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 700px) {
+  .report-charts-row { grid-template-columns: 1fr; }
+}
+
+/* ── recharts global overrides ───────────────────────────── */
+.recharts-default-tooltip {
+  border-radius: 8px !important;
+  font-size: 0.85rem !important;
+}
+
+/* Axis tick text and pie labels */
+.report-page .recharts-text,
+.report-page .recharts-cartesian-axis-tick-value {
+  fill: rgba(255, 255, 255, 0.72) !important;
+}
+
+.report-page .recharts-legend-item-text {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+/* ── Team comparison legend ─────────────────────────────── */
+.team-legend {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.team-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.team-legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* ── Service & Quality row ──────────────────────────────── */
+.report-bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 700px) {
+  .report-bottom-row { grid-template-columns: 1fr; }
+}
+
+.quality-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.quality-table td {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.quality-table td:first-child { color: rgba(255, 255, 255, 0.7); }
+.quality-table td:last-child  { font-weight: 600; text-align: right; color: rgba(255, 255, 255, 0.9); }
+
+/* ── Event Table ─────────────────────────────────────────── */
+.event-table-wrapper {
+  overflow-x: auto;
+}
+
+.event-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.event-table th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.event-table th:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.event-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.event-table tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+
+.event-action-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.event-feedback-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.fb-confirm { background: rgba(34, 197, 94, 0.15);  color: #4ade80; }
+.fb-reject  { background: rgba(239, 68, 68, 0.15);  color: #f87171; }
+.fb-relabel { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+
+/* ── Chart Tooltip ─────────────────────────────────────── */
+.chart-tooltip {
+  background: rgba(8, 8, 18, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+.chart-tooltip-label {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 0.3rem;
+}
+
+.chart-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ── Loading / Error states ─────────────────────────────── */
+.report-loading,
+.report-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 1rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.report-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.08);
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  will-change: transform;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Rally Intelligence ──────────────────────────────────── */
+.rally-kpi-row {
+  margin-bottom: 0;
+}
+
+.rally-table-wrapper {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+.rally-sequence {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.rally-action-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.rally-action-chip--inferred {
+  border-style: dashed !important;
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.rally-winner {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.rally-matrix-section {
+  margin-top: 1.5rem;
+}
+
+.rally-matrix-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 0.5rem;
+}
+
+.transition-matrix td.matrix-cell {
+  text-align: center;
+}
+
+/* ── Attack Zone Heat Map ────────────────────────────────── */
+.zone-filter-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.zone-filter-btn {
+  padding: 0.35rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.zone-filter-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.zone-filter-btn.active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.zone-court {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 100px);
+  gap: 4px;
+  max-width: 480px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Net line between rows */
+.zone-court::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  z-index: 1;
+}
+
+.zone-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background 0.2s;
+}
+
+.zone-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.zone-count {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.zone-caption {
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ── Utility ─────────────────────────────────────────────── */
+.text-muted {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.report-empty {
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+  padding: 2rem 0;
+  font-size: 0.875rem;
+}
+
+/* ── Card accent variants ────────────────────────────────── */
+.report-card--blue    { --card-accent: #2563eb; }
+.report-card--green   { --card-accent: #22c55e; }
+.report-card--amber   { --card-accent: #f59e0b; }
+.report-card--emerald { --card-accent: #16a34a; }
+.report-card--indigo  { --card-accent: #6366f1; }
+.report-card--violet  { --card-accent: #8b5cf6; }
+.report-card--pink    { --card-accent: #ec4899; }
+
+/* ── Action color classes (backgrounds for dots / chips) ─── */
+.action-color--spike   { background: var(--action-color-spike); }
+.action-color--block   { background: var(--action-color-block); }
+.action-color--set     { background: var(--action-color-set); }
+.action-color--receive { background: var(--action-color-receive); }
+.action-color--serve   { background: var(--action-color-serve); }
+.action-color--unknown { background: #94a3b8; }
+
+/* ── Action text color classes (matrix labels) ───────────── */
+.action-text--spike   { color: var(--action-color-spike); }
+.action-text--block   { color: var(--action-color-block); }
+.action-text--set     { color: var(--action-color-set); }
+.action-text--receive { color: var(--action-color-receive); }
+.action-text--serve   { color: var(--action-color-serve); }
+
+.matrix-row-label { font-weight: 600; }
+
+/* ── Print styles ────────────────────────────────────────── */
+@media print {
+  body:has(.report-page) {
+    background: #fff !important;
+    background-image: none !important;
+  }
+
+  .report-topnav,
+  .report-header-actions {
+    display: none !important;
+  }
+
+  .report-page {
+    background: #fff;
+    color: #1e293b;
+    padding: 1rem;
+  }
+
+  .report-section,
+  .report-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    break-inside: avoid;
+  }
+
+  .report-section h2 {
+    color: #0f172a;
+  }
+
+  .report-section h2::before { color: #2563eb; }
+  .report-section h2::after  { background: #2563eb; }
+
+  .report-charts-row,
+  .report-bottom-row {
+    break-inside: avoid;
+  }
+}

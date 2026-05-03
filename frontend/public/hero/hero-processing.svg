@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="60%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="courtGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e40af"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#skyGrad)"/>
+  <circle cx="600" cy="200" r="280" fill="#2563eb" opacity="0.12"/>
+  <circle cx="200" cy="500" r="200" fill="#06b6d4" opacity="0.08"/>
+  <circle cx="1000" cy="100" r="180" fill="#60a5fa" opacity="0.07"/>
+  <rect x="0" y="420" width="1200" height="180" fill="url(#courtGrad)" opacity="0.85"/>
+  <rect x="80" y="422" width="1040" height="155" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3"/>
+  <line x1="600" y1="422" x2="600" y2="577" stroke="rgba(255,255,255,0.55)" stroke-width="3"/>
+  <line x1="253" y1="422" x2="253" y2="577" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="6,4"/>
+  <line x1="947" y1="422" x2="947" y2="577" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="6,4"/>
+  <rect x="596" y="290" width="8" height="135" fill="rgba(255,255,255,0.9)" rx="2"/>
+  <rect x="590" y="282" width="20" height="10" rx="4" fill="rgba(255,255,255,0.9)"/>
+  <circle cx="380" cy="340" r="18" fill="white" opacity="0.85"/>
+  <path d="M362 340 Q380 322 398 340" stroke="#1e3a8a" stroke-width="1.5" fill="none" opacity="0.6"/>
+  <path d="M362 340 Q380 358 398 340" stroke="#1e3a8a" stroke-width="1.5" fill="none" opacity="0.6"/>
+  <line x1="380" y1="322" x2="380" y2="358" stroke="#1e3a8a" stroke-width="1.5" opacity="0.6"/>
+  <circle cx="150" cy="80" r="1.5" fill="white" opacity="0.6"/>
+  <circle cx="320" cy="50" r="1" fill="white" opacity="0.5"/>
+  <circle cx="750" cy="90" r="1.5" fill="white" opacity="0.4"/>
+  <circle cx="950" cy="60" r="1" fill="white" opacity="0.6"/>
+  <circle cx="1100" cy="140" r="1.5" fill="white" opacity="0.4"/>
+</svg>
