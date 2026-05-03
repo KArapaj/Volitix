@@ -1,57 +1,118 @@
-# Volitix — Automated Volleyball Analytics
+<div align="center">
 
-Volitix is a single-camera volleyball analytics system built as a final-year dissertation project. It processes uploaded match footage through a three-pass ML pipeline and surfaces action statistics, rally breakdowns, and a match timeline — all accessible through a web dashboard.
+# Volitix
+### Automated Volleyball Analytics — Single Camera, No Operator
 
----
+*Final-year dissertation project · University of East London · 2025–2026*
 
-## How It Works
-
-### Three-Pass Video Pipeline
-
-**Pass 1 — Game State Classification (VideoMAE)**
-Classifies each video segment as `play`, `no-play`, or `service` using a fine-tuned VideoMAE transformer. Provides temporal context for downstream detection.
-
-**Pass 2 — Action Detection (YOLOv8)**
-Detects six action classes per frame: `ball`, `block`, `receive`, `set`, `spike`, `serve`. Applies a four-layer post-processing stack:
-1. Context penalties (suppress detections inside no-play)
-2. Temporal NMS per class (collapse burst detections to peak)
-3. Burst filter / hard dedup cooldown
-4. Adaptive threshold regulation (cap per-class detection rate against physical limits)
-
-**Pass 3 — Player Tracking (YOLO11n-pose + Norfair)**
-Detects players, extracts pose keypoints, tracks identities across frames. Runs HSV K-means (k=2) jersey color clustering for team attribution. If silhouette score < 0.3 the clustering is discarded and team labels are set to null.
-
-### Post-Processing (automatic after Pass 2 + 3)
-- Service cross-validation — compares VideoMAE service segments against YOLO serve detections; flags mismatches
-- Rally grouping — service-to-service rally sequences with action chains
-- Inference rules — speculative service insertion, spike inference in set→block gaps
-- Team attribution — maps jersey color clusters to user-defined team names
+</div>
 
 ---
 
-## Frontend Dashboard
+Volitix is a full-stack web application that takes a single uploaded volleyball match video and automatically produces a structured analytics report: action counts, an interactive game timeline, rally breakdowns, AI coach commentary, and a downloadable PDF — with no manual tagging required.
 
-React + TypeScript (Vite). Key views:
+The system was designed specifically for **amateur and grassroots volleyball** where multi-camera broadcast infrastructure is not available or affordable.
 
-| Component | Purpose |
-|---|---|
-| Video upload + processing status | Upload footage and monitor pipeline progress |
-| Action timeline | Game state band, per-event markers, cross-validation warnings |
-| Action stats table | Per-team action counts |
-| Rally intelligence | Service-to-service sequences |
-| Detection analytics | Histogram + adaptive threshold regulation report |
-| Coach report PDF | Full analytics export |
+---
 
-Clicking any timeline event seeks the video player to that timestamp.
+## Features
+
+- **Upload & forget** — drop a match video, processing runs fully in the background
+- **Action detection** — identifies six action types: serve, receive, set, spike, block, and ball
+- **Game state segmentation** — automatically classifies footage into play, no-play, and service periods
+- **Player tracking** — multi-object tracking across play segments using pose estimation
+- **Interactive timeline** — clickable event markers that seek the video to that moment
+- **Rally breakdown** — service-to-service sequences with action chains
+- **Cross-validation** — VideoMAE service segments cross-checked against YOLO serve detections; flags mismatches
+- **Inference rules** — speculative service insertion, spike inference in set→block gaps
+- **AI Coach (Voli)** — LLM-powered chat companion that answers questions about the match
+- **PDF export** — full analytics report ready for coaching sessions
+- **Match history** — browse and revisit past processed videos
+
+---
+
+## How It Works — Three-Pass Pipeline
+
+```
+Video file
+    │
+    ▼
+Pass 1 ── VideoMAE (fine-tuned transformer)
+          Classifies each segment: PLAY / NO-PLAY / SERVICE
+    │
+    ▼
+Pass 2 ── YOLOv8 (custom-trained, 6 action classes)
+          Detects actions frame-by-frame inside play/service segments
+          ↓ 4-layer post-processing:
+            1. Context penalties       (suppress in no-play, orphan serves)
+            2. Temporal NMS per class  (collapse bursts to peak confidence)
+            3. Burst filter            (hard dedup cooldown per class)
+            4. Adaptive threshold      (cap detection rate vs. physical limits)
+    │
+    ▼
+Pass 3 ── YOLO11n-pose + Norfair tracker
+          Player detection, 17-keypoint pose, multi-object identity tracking
+          HSV K-means jersey color clustering (k=2) for team attribution
+    │
+    ▼
+Post-processing (automatic):
+  • Service cross-validation
+  • Rally grouping (service-to-service)
+  • Inference rules (speculative events)
+  • Team attribution (jersey color clusters → user team names)
+    │
+    ▼
+Results API → React dashboard
+```
 
 ---
 
 ## Tech Stack
 
-- **Backend**: FastAPI, SQLAlchemy ORM, SQLite, Alembic migrations
-- **Worker**: Redis + RQ; `run_worker.py` entry point
-- **ML**: YOLOv8, YOLO11n-pose, VideoMAE (HuggingFace Transformers), Norfair tracker
-- **Frontend**: React 18, TypeScript, Vite, TanStack Query
+| Layer | Technology |
+|---|---|
+| Backend API | FastAPI, SQLAlchemy ORM, SQLite |
+| Schema migration | Alembic (`render_as_batch=True` for SQLite) |
+| Task queue | Redis + RQ |
+| ML — game state | HuggingFace VideoMAE (fine-tuned) |
+| ML — action detection | YOLOv8 (6-class custom dataset) |
+| ML — player tracking | YOLO11n-pose + Norfair |
+| Frontend | React 18, TypeScript, Vite |
+| State management | TanStack Query |
+| PDF generation | `@react-pdf/renderer` |
+| AI coach | Groq API (LLM) |
+
+---
+
+## Project Structure
+
+```
+Volitix/
+├── src/
+│   ├── ml_manager/              # ML pipeline — YOLO, VideoMAE, tracker
+│   └── vb_backend/
+│       ├── api/endpoints/       # FastAPI routers (analytics, upload, jobs, chat, …)
+│       ├── workers/             # Background processing (video_processor.py — main pipeline)
+│       ├── models/              # SQLAlchemy models (Video, VideoJob, VideoAnalytics, …)
+│       ├── schemas/             # Pydantic request/response schemas
+│       ├── migrations/          # Alembic migration versions
+│       ├── core/config.py       # Settings (pydantic-settings, reads .env)
+│       ├── db/engine.py         # SQLite engine + get_db dependency
+│       └── app.py               # FastAPI app entry point
+├── frontend/
+│   └── src/
+│       ├── components/          # ActionTimeline, ActionStatsTable, RallyEventTable, …
+│       ├── pages/               # ReportPage, HistoryPage
+│       └── services/api.ts      # Typed API client
+├── scripts/
+│   ├── training/                # Model training scripts
+│   └── utils/                   # Demo, diagnostics, feedback export
+├── notebooks/                   # Colab training and pipeline notebooks
+├── weights/                     # Model weights — not in repo, download separately
+├── run_worker.py                # RQ worker entry point
+├── alembic.ini                  # Alembic config
+└── .env.example                 # Environment variable template
+```
 
 ---
 
@@ -61,41 +122,48 @@ Clicking any timeline event seeks the video player to that timestamp.
 
 - Python 3.11+
 - Node.js 18+
-- Redis (running locally or via Docker)
-- CUDA-capable GPU recommended
+- Redis server
+- CUDA GPU recommended (CPU inference is slow on long videos)
 
-### Installation
+### 1. Install dependencies
 
 ```bash
-# 1. Install Python dependencies
+# Python
 pip install -e .
 # or with uv
 uv sync
 
-# 2. Install frontend dependencies
+# Frontend
 cd frontend && npm install && cd ..
+```
 
-# 3. Copy environment template and fill in values
+### 2. Configure environment
+
+```bash
 cp .env.example .env
+# Edit .env — set DATABASE_URL, REDIS_URL, CORS_ORIGINS, GROQ_API_KEY
+```
 
-# 4. Apply database migrations
+### 3. Apply database migrations
+
+```bash
 python -m alembic upgrade head
 ```
 
-### Model Weights
+### 4. Place model weights
 
-Place trained weights under `weights/` following this structure:
+Download or train the models and place them under `weights/`:
 
 ```
 weights/
-├── action/weights/best.pt        # YOLOv8 action detector (6 classes)
+├── action/weights/best.pt        # YOLOv8 — 6-class action detector
 ├── ball/weights/best.pt          # Ball detection
-└── game_state/                   # VideoMAE game state classifier checkpoints
+└── game_state/                   # VideoMAE fine-tuned checkpoints
 ```
 
-Weights are not included in the repository (excluded by `.gitignore`). Contact the project maintainer or train your own using the scripts in `scripts/training/`.
+Weights are not included in this repository (excluded by `.gitignore`).
 
-### Running
+### 5. Run the application
 
 ```bash
 # Terminal 1 — FastAPI backend
@@ -104,34 +172,41 @@ uvicorn src.vb_backend.app:app --reload
 # Terminal 2 — Background video processing worker
 python run_worker.py
 
-# Terminal 3 — Frontend dev server
+# Terminal 3 — Frontend
 cd frontend && npm run dev
 ```
 
-Frontend: `http://localhost:5173` | API: `http://localhost:8000` | API docs: `http://localhost:8000/docs`
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| API | http://localhost:8000 |
+| API docs (Swagger) | http://localhost:8000/docs |
 
 ---
 
-## Project Structure
+## API Reference
 
-```
-volleyball_analytics/
-├── src/
-│   ├── ml_manager/          # ML pipeline (YOLO + VideoMAE + tracker)
-│   └── vb_backend/          # FastAPI backend, workers, DB models, migrations
-├── frontend/                # React + TypeScript dashboard (Vite)
-├── weights/                 # Model weights (not in repo — see Setup)
-├── scripts/
-│   ├── training/            # Model training scripts
-│   └── utils/               # Diagnostics, demo, feedback export
-├── notebooks/               # Jupyter notebooks (training, pipeline exploration)
-├── uploads/                 # Runtime: uploaded videos + snapshot frames (gitignored)
-├── alembic.ini              # Alembic migration config
-├── run_worker.py            # RQ worker entry point
-├── pyproject.toml           # Python project + dependency config
-├── .env.example             # Environment variable template
-└── CLAUDE.md                # Codebase notes for Claude Code
-```
+All analytics endpoints are prefixed `/api/analytics/{video_id}/`.
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/upload/` | POST | Upload video + start processing job |
+| `/api/jobs/{id}` | GET | Poll job progress |
+| `/api/analytics/{id}/stats` | GET | Action count summary |
+| `/api/analytics/{id}/timeline` | GET | Deduplicated event timeline |
+| `/api/analytics/{id}/game-segments` | GET/POST | Game state segments |
+| `/api/analytics/{id}/game-segments/{index}` | PUT | Manually correct a segment |
+| `/api/analytics/{id}/cross-validation` | GET | Service cross-validation flags |
+| `/api/analytics/{id}/cross-validation/{flag}` | PUT | Override a flag |
+| `/api/analytics/{id}/rallies` | GET | Service-to-service rally groupings |
+| `/api/analytics/{id}/court-config` | GET/PUT | Team names configuration |
+| `/api/analytics/{id}/detection-distribution` | GET | Histogram + regulation report |
+| `/api/analytics/{id}/inference-warnings` | GET | Inference rule warnings |
+| `/api/analytics/{id}/feedback` | GET/POST | Detection feedback |
+| `/api/analytics/{id}/download` | GET | Full JSON export |
+| `/api/analytics/{id}` | DELETE | Delete video + analytics |
+| `/api/analytics/{id}/summary` | GET | Human-readable summary |
+| `/api/analytics/{id}/chat` | POST | AI coach (Voli) message |
 
 ---
 
@@ -147,46 +222,36 @@ python -m alembic revision --autogenerate -m "description"
 # Check current revision
 python -m alembic current
 
-# Roll back one migration
+# Roll back one step
 python -m alembic downgrade -1
 ```
 
 ---
 
-## API
-
-All analytics endpoints are prefixed `/api/analytics/{id}/`. Full reference in [CLAUDE.md](CLAUDE.md) and auto-generated docs at `http://localhost:8000/docs`.
-
-Key endpoints:
-
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/upload/` | POST | Upload video + create processing job |
-| `/api/jobs/{id}` | GET | Poll job status |
-| `/api/analytics/{id}/stats` | GET | Action count summary |
-| `/api/analytics/{id}/timeline` | GET | Deduplicated action events |
-| `/api/analytics/{id}/game-segments` | GET/POST | Game state segments |
-| `/api/analytics/{id}/rallies` | GET | Rally groupings |
-| `/api/analytics/{id}/court-config` | GET/PUT | Team names (PUT re-runs team attribution) |
-| `/api/analytics/{id}/cross-validation` | GET | Service cross-validation flags |
-| `/api/analytics/{id}/download` | GET | Full JSON export |
-
----
-
 ## Training Data
 
-Action detection model trained on a custom volleyball dataset sourced from:
+Action detection model trained on a custom volleyball dataset:
 - [Volleyball Watchdog](https://www.youtube.com/@VolleyballWatchdog/videos) — international match footage
 - Roboflow community volleyball datasets
 
-Game state classifier fine-tuned on custom play/no-play/service segments extracted from the same footage.
+Game state classifier fine-tuned on custom play/no-play/service segments.
+
+Training scripts are in `scripts/training/`. Colab notebooks in `notebooks/`.
 
 ---
 
 ## Acknowledgements
 
-Volitix was built on top of [masouduut94/volleyball_analytics](https://github.com/masouduut94/volleyball_analytics) and its companion repositories:
-- [masouduut94/volleyball-ml-models](https://github.com/masouduut94/volleyball-ml-models) — original ML manager submodule (VideoMAE + YOLO inference wrapper)
-- [masouduut94/volleyball-backend](https://github.com/masouduut94/volleyball-backend) — original FastAPI backend submodule
+Volitix was built on top of the following open-source foundation by [masouduut94](https://github.com/masouduut94):
 
-These provided the foundational project structure and base ML pipeline. The Volitix three-pass processing pipeline, analytics API, React dashboard, team attribution, rally grouping, cross-validation, and post-processing layers were designed and implemented as part of this project.
+- [volleyball_analytics](https://github.com/masouduut94/volleyball_analytics) — original project structure and base ML pipeline
+- [volleyball-ml-models](https://github.com/masouduut94/volleyball-ml-models) — original VideoMAE + YOLO inference wrapper
+- [volleyball-backend](https://github.com/masouduut94/volleyball-backend) — original FastAPI backend skeleton
+
+The Volitix three-pass processing pipeline, full analytics REST API, React dashboard, rally grouping, service cross-validation, adaptive threshold regulation, inference rules, and AI coach feature were designed and built as part of this dissertation project.
+
+---
+
+## License
+
+MIT
