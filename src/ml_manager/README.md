@@ -45,7 +45,10 @@ pip install -e .
 
 ## 🎯 Model Weights
 
-Weights are **automatically downloaded** on first use from [this Google Drive ZIP](https://drive.google.com/file/d/1__zkTmGwZo2z0EgbJvC14I_3kOpgQx3o/view).
+Weights load from the local `weights/` directory. Auto-download of the original
+upstream bundle ([Google Drive ZIP](https://drive.google.com/file/d/1__zkTmGwZo2z0EgbJvC14I_3kOpgQx3o/view))
+is **opt-in** via `ML_AUTO_DOWNLOAD=1` — it would overwrite fine-tuned weights, so it
+is disabled by default.
 
 Manual download:
 ```python
@@ -177,17 +180,19 @@ action_detector = ActionDetector("weights/action/weights/best.pt")
 | Model | Type | Classes | Input Size | Framework |
 |-------|------|---------|------------|-----------|
 | Ball Detection | YOLOv8 Segmentation | 1 (ball) | 640x640 | Ultralytics |
-| Action Detection | YOLOv8 Detection | 6 actions | 640x640 | Ultralytics |
+| Action Detection | YOLOv8 Detection | 6 classes | 640x640 | Ultralytics |
 | Court Segmentation | YOLOv8 Segmentation | 1 (court) | 640x640 | Ultralytics |
-| Game State | VideoMAE | 2 states | 16 frames | Transformers |
+| Game State | VideoMAE | 3 states (play / no-play / service) | 48 frames | Transformers |
 
 ### Action Classes
-1. **Serve** - Player serving the ball
-2. **Spike** - Attacking/spiking motion
-3. **Block** - Defensive blocking
-4. **Dig** - Defensive digging/receiving
-5. **Set** - Setting the ball for attack
-6. **Pass** - General passing/bumping
+Must match `VolleyballAction` in `enums.py` (the YOLO model's class names exactly —
+there is NO "dig" class; the model was never trained on one):
+1. **ball** - Ball detection
+2. **block** - Defensive blocking
+3. **receive** - Receiving/digging the ball
+4. **set** - Setting the ball for attack
+5. **spike** - Attacking/spiking motion
+6. **serve** - Player serving the ball
 
 ## 🛠️ Development
 
@@ -243,9 +248,9 @@ flake8 .
    ```
 
 2. **🎯 Model Weights Missing**
-   - Check internet connection for auto-download
-   - Verify weights directory structure
-   - Try manual download using `download_all_models()`
+   - Verify the `weights/` directory structure (see Model Weights above)
+   - To fetch the upstream bundle: set `ML_AUTO_DOWNLOAD=1` or call
+     `download_all_models()` — WARNING: overwrites existing files in `weights/`
 
 3. **🐍 Import Errors**
    ```bash
