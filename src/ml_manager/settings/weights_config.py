@@ -40,7 +40,7 @@ class ModelWeightsConfig(BaseSettings):
         description="Path to court detection model weights"
     )
     player_detection: Optional[str] = Field(
-        default=None,
+        default="./weights/player/yolo11n-pose.pt",
         description="Path to player detection model weights (None for default YOLO pose)"
     )
 

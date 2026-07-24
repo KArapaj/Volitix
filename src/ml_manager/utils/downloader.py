@@ -189,10 +189,10 @@ def check_model_weights(weights_dir: Optional[Union[str, Path]] = None) -> Dict[
         Dictionary mapping model names to availability status
     """
     if weights_dir is None:
-        weights_dir = Path.cwd()
+        weights_dir = Path.cwd() / "weights"
     else:
         weights_dir = Path(weights_dir)
-    
+
     results = {}
     
     for model_name, relative_path in MODEL_PATHS.items():

@@ -43,6 +43,9 @@ venv.bak/
 # ─────────────────────────────────────────────
 # ML Model Weights
 # ─────────────────────────────────────────────
+# Entire weights dir: model binaries + training artifacts (curves, tfevents, jpgs)
+weights/
+!weights/.gitkeep
 *.pt
 *.pth
 *.onnx
@@ -53,6 +56,7 @@ venv.bak/
 *.engine
 *.bin
 *.tb
+*.safetensors
 
 # ─────────────────────────────────────────────
 # Video & Media files
@@ -138,3 +142,5 @@ requirments_goal/
 REPORT.md
 # Temporary scratch files
 temp_original_LandingPage.tsx
+# Graphify knowledge-graph outputs (regenerable via /graphify .)
+graphify-out/

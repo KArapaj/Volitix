@@ -141,7 +141,7 @@ All analytics endpoints are prefixed `/api/analytics/{id}/`.
 - **Notebooks**: `notebooks/` — Jupyter notebooks; shared helpers in `notebooks/shared/utils.py`
 
 ## Commands
-- Backend: `uvicorn src.vb_backend.app:app --reload` from project root
+- Backend: `python -m uvicorn src.vb_backend.app:app --reload` from project root (bare `uvicorn` is not on PATH — no venv, system Python 3.13)
 - Worker: `python run_worker.py`
 - Frontend: `cd frontend && npm run dev`
 - Migrations: `python -m alembic upgrade head`

@@ -116,7 +116,7 @@ class MLManager:
         self._auto_download_weights()
         self._init_action_detection()
         self._init_ball_segmentation()
-        self._init_court_segmentation()
+        self.court_detector = None  # court segmentation not used in processing pipeline
         self._init_player_detection()
 
         # Initialize tracking module
@@ -131,31 +131,42 @@ class MLManager:
         logger.success("All models initialized successfully!")
 
     def _auto_download_weights(self):
-        """Automatically download missing model weights."""
+        """Check local model weights; download only if ML_AUTO_DOWNLOAD is enabled.
+
+        Downloading pulls the original masouduut94 weights ZIP from Google Drive and
+        extracts it over `weights/`, which would overwrite fine-tuned weights — so it
+        is opt-in via the ML_AUTO_DOWNLOAD environment variable.
+        """
+        import os
+
         try:
-            # Check if we need to download weights
             missing_weights = self.weights_config.check_weights_availability()
             missing_models = [name for name, available in missing_weights.items() if not available]
 
-            if missing_models:
-                logger.info(f"Missing model weights detected: {missing_models}")
-                logger.info("Downloading missing weights from Google Drive...")
-
-                # Download missing weights
-                success = self.weights_config.download_missing_weights(force=False)
-
-                # Log results
-                if success:
-                    logger.success("Successfully downloaded all model weights")
-                else:
-                    logger.warning("Failed to download some model weights")
-
-            else:
+            if not missing_models:
                 logger.info("All model weights are available locally")
+                return
+
+            auto_download = os.getenv("ML_AUTO_DOWNLOAD", "").lower() in ("1", "true", "yes")
+            if not auto_download:
+                logger.warning(f"Missing model weights: {missing_models}")
+                logger.warning(
+                    "Auto-download is disabled. Set ML_AUTO_DOWNLOAD=1 to fetch the "
+                    "original weights bundle from Google Drive (WARNING: overwrites "
+                    "existing files in weights/), or place the weights manually."
+                )
+                return
+
+            logger.info(f"Missing model weights detected: {missing_models}")
+            logger.info("ML_AUTO_DOWNLOAD enabled — downloading from Google Drive...")
+            success = self.weights_config.download_missing_weights(force=False)
+            if success:
+                logger.success("Successfully downloaded all model weights")
+            else:
+                logger.warning("Failed to download some model weights")
 
         except Exception as e:
-            logger.warning(f"Auto-download failed: {e}")
-            logger.info("Please download weights manually using the download_weights.py script")
+            logger.warning(f"Weights availability check failed: {e}")
 
     def _init_action_detection(self):
         """Initialize action detection model."""
@@ -214,16 +225,24 @@ class MLManager:
     def _init_player_detection(self):
         """Initialize player keypoint detection model."""
         try:
+            model_path = None
             if self.weights_config.player_detection:
-                # Use custom player keypoint detection model with absolute path
                 model_path = Path.cwd() / self.weights_config.player_detection
+                if not model_path.exists():
+                    logger.warning(
+                        f"Player model not found at {model_path}; falling back to "
+                        f"'yolo11n-pose.pt' (ultralytics will download it from GitHub)"
+                    )
+                    model_path = None
+
+            if model_path is not None:
                 self.player_detector = PlayerDetectorModule(
                     model_path=str(model_path),
                     device=self.device
                 )
-                logger.success(f"Custom player keypoint detection model loaded: {model_path}")
+                logger.success(f"Player keypoint detection model loaded: {model_path}")
             else:
-                # Use default YOLO pose estimation model
+                # Bare name → ultralytics resolves/downloads from its GitHub releases
                 self.player_detector = PlayerDetectorModule(
                     model_path="yolo11n-pose.pt",
                     device=self.device

@@ -156,9 +156,10 @@ Download or train the models and place them under `weights/`:
 
 ```
 weights/
-├── action/weights/best.pt        # YOLOv8 — 6-class action detector
+├── action/weights/best_v2.pt     # YOLOv8 — 6-class action detector
 ├── ball/weights/best.pt          # Ball detection
-└── game_state/                   # VideoMAE fine-tuned checkpoints
+├── player/yolo11n-pose.pt        # YOLO11n-pose — player keypoints (auto-downloaded if absent)
+└── game_state/                   # VideoMAE fine-tuned checkpoints (config.json + model.safetensors)
 ```
 
 Weights are not included in this repository (excluded by `.gitignore`).
@@ -167,7 +168,7 @@ Weights are not included in this repository (excluded by `.gitignore`).
 
 ```bash
 # Terminal 1 — FastAPI backend
-uvicorn src.vb_backend.app:app --reload
+python -m uvicorn src.vb_backend.app:app --reload
 
 # Terminal 2 — Background video processing worker
 python run_worker.py
