@@ -128,8 +128,14 @@ Volitix/
 ### 1. Install dependencies
 
 ```bash
-# Python
-pip install -e .
+# Python — create a virtualenv first
+python -m venv .venv
+.venv\Scripts\activate        # Windows (source .venv/bin/activate on Linux/macOS)
+
+# CUDA build of PyTorch first (skip for CPU-only):
+pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+
+pip install -e . --prefer-binary
 # or with uv
 uv sync
 
