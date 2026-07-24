@@ -12,24 +12,16 @@ import {
 import { pdf } from '@react-pdf/renderer';
 import {
   getActionStats, getActionTimeline, getGameSegments,
-  getCrossValidation,
+  getCrossValidation, getInferenceWarnings,
   getVideo, getRallies,
 } from '../services/api';
 import type {
   ActionStats, TimelineData, GameSegmentsData,
-  CrossValidationData, Video, RalliesData, InferenceWarning,
+  CrossValidationData, Video, RalliesData, InferenceWarning, InferenceWarningsData,
 } from '../services/api';
 import { CoachReportPDF } from '../components/CoachReportPDF';
 import { useActionColors } from '../hooks/useActionColors';
 import './ReportPage.css';
-
-const ACTION_LABELS: Record<string, string> = {
-  spike: 'Attacks (Spikes)',
-  block: 'Blocks',
-  set: 'Sets',
-  receive: 'Receives',
-  serve: 'Serves',
-};
 
 function formatTime(secs: number): string {
   const m = Math.floor(secs / 60);
@@ -231,12 +223,20 @@ export function ReportPage() {
 
   const handlePdfExport = async () => {
     try {
+      // Fetched on demand — only the PDF needs the inferred-event counts
+      let inferenceData: InferenceWarningsData | null = null;
+      try {
+        inferenceData = await getInferenceWarnings(videoId);
+      } catch {
+        inferenceData = null;
+      }
       const blob = await pdf(
         <CoachReportPDF
           video={video}
           stats={stats}
           rallies={rallies}
           timeline={timeline}
+          inferenceData={inferenceData}
         />
       ).toBlob();
       const url = window.URL.createObjectURL(blob);

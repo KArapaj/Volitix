@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 interface ActionIconProps {
   action: string;
   size?: number;
@@ -18,7 +20,7 @@ export function ActionIcon({ action, size = 16, color, className }: ActionIconPr
   const src = ICON_SRC[key];
   if (!src) return null;
 
-  const style = {
+  const style: CSSProperties = {
     width: size,
     height: size,
     objectFit: 'contain',

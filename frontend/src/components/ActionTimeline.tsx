@@ -301,7 +301,7 @@ function InlineAddSegmentForm({
   );
 }
 
-export function ActionTimeline({ videoId, onSeek, onFeedbackChange, onSegmentCorrection, uiMode = 'simple', refreshTrigger }: ActionTimelineProps) {
+export function ActionTimeline({ videoId, onSeek, onSegmentCorrection, uiMode = 'simple', refreshTrigger }: ActionTimelineProps) {
   const { colors: ACTION_COLORS } = useActionColors();
   const [timeline, setTimeline] = useState<TimelineData | null>(null);
   const [segments, setSegments] = useState<GameSegmentsData | null>(null);
