@@ -452,6 +452,16 @@ def classify_game_segments(
 
     cap.release()
 
+    # Resolve overlapping boundaries produced by the sliding window (window=48, stride=32
+    # → 16-frame overlap between adjacent windows of different states).  Clip each segment
+    # so it ends where the next one starts; discard any that become zero-duration.
+    segments.sort(key=lambda s: s["start_frame"])
+    for i in range(len(segments) - 1):
+        if segments[i]["end_frame"] > segments[i + 1]["start_frame"]:
+            segments[i]["end_frame"] = segments[i + 1]["start_frame"]
+            segments[i]["timestamp_end"] = round(segments[i]["end_frame"] / fps, 2)
+    segments = [s for s in segments if s["end_frame"] > s["start_frame"]]
+
     # Merge consecutive segments with same state
     merged_segments = merge_consecutive_segments(segments)
 
@@ -1997,10 +2007,6 @@ def process_video_task(video_id: int, job_id: int, skill_level: int = 3, db_url:
         )
         print(f"[Pass 2] Ball detector coverage: {ball_frames_covered} / {len(frame_detections)} sampled frames")
 
-        # Inject normalised court coordinates onto every detection bbox
-        print("Computing court coordinates for action detections...")
-        compute_court_coordinates(processing_path, ml_manager, frame_detections, game_segments)
-
         # Cross-validate service detection (runs on raw detections before post-processing)
         cross_validation_flags = cross_validate_service(game_segments, frame_detections, fps)
         confirmed = sum(1 for f in cross_validation_flags if f["type"] == "service_confirmed")
@@ -2008,13 +2014,9 @@ def process_video_task(video_id: int, job_id: int, skill_level: int = 3, db_url:
         orphan = sum(1 for f in cross_validation_flags if f["type"] == "serve_no_service")
         print(f"Service cross-validation: {confirmed} confirmed, {suspicious} suspicious, {orphan} orphan serves")
 
-        # Rule 2 Stage B: Validate speculative segments; create post-hoc services from orphan serves
-        game_segments, cross_validation_flags, initial_inference_warnings = promote_or_demote_synthetics(
-            game_segments, cross_validation_flags, fps
-        )
-        promoted = sum(1 for w in initial_inference_warnings if w["type"] == "post_hoc_service_inserted")
-        rejected = sum(1 for w in initial_inference_warnings if w["type"] == "speculative_service_rejected")
-        print(f"Rule 2B: {promoted} post-hoc service(s) inserted, {rejected} speculative segment(s) rejected")
+        # Rule 2B disabled — no speculative segments to validate (Rule 2A off) and serves now
+        # come from VideoMAE segments directly, so post-hoc YOLO-based service insertion is moot.
+        initial_inference_warnings = []
 
         # Save raw detections before post-processing (for detection distribution analysis)
         raw_frame_detections = copy.deepcopy(frame_detections)
@@ -2037,6 +2039,33 @@ def process_video_task(video_id: int, job_id: int, skill_level: int = 3, db_url:
         action_counts, regulation_report = apply_adaptive_thresholds(
             frame_detections, action_counts, play_seconds
         )
+
+        # Replace YOLO serve detections with one synthetic serve per VideoMAE service segment.
+        # YOLO serves were kept through cross-validation and post-processing so Rule 2B could
+        # use them; now we discard them and anchor serves to the segment boundaries instead.
+        for frame_key in list(frame_detections.keys()):
+            frame_detections[frame_key] = [
+                d for d in frame_detections[frame_key]
+                if d.get("class_name", "").lower() != "serve"
+            ]
+            if not frame_detections[frame_key]:
+                del frame_detections[frame_key]
+
+        service_segs = [s for s in game_segments if s["game_state"] == "service"]
+        for seg in service_segs:
+            serve_frame = str(seg["start_frame"])
+            synth_serve = {
+                "class_name": "serve",
+                "confidence": round(min(seg.get("confidence", 0.9), 0.95), 3),
+                "team": None,
+                "source": "videomae_segment",
+            }
+            if serve_frame not in frame_detections:
+                frame_detections[serve_frame] = []
+            frame_detections[serve_frame].append(synth_serve)
+
+        action_counts["serve"] = len(service_segs)
+        print(f"Serve synthesis: injected {len(service_segs)} VideoMAE-based serve(s), dropped YOLO serves")
 
         # Group detections into service-to-service rallies
         print("Grouping rallies from service segment boundaries...")
@@ -2067,6 +2096,24 @@ def process_video_task(video_id: int, job_id: int, skill_level: int = 3, db_url:
 
         if regulation_report:
             summary["adaptive_threshold_report"] = regulation_report
+
+        # Recompute from final merged segments to fix the double-counting caused by the
+        # 16-frame overlap between adjacent VideoMAE sliding windows (window=48, stride=32).
+        def _union_frame_count(segs: list, states: set) -> int:
+            intervals = sorted(
+                [(s["start_frame"], s["end_frame"]) for s in segs if s["game_state"] in states],
+                key=lambda x: x[0],
+            )
+            merged: list = []
+            for s, e in intervals:
+                if merged and s <= merged[-1][1]:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], e))
+                else:
+                    merged.append((s, e))
+            return sum(e - s for s, e in merged)
+
+        play_frame_count = _union_frame_count(game_segments, {"play", "service"})
+        no_play_frame_count = _union_frame_count(game_segments, {"no-play"})
 
         # Create or update analytics record
         existing = session.query(VideoAnalytics).filter(

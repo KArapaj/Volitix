@@ -90,7 +90,10 @@ def get_action_stats(video_id: int, db: Session = Depends(get_db)):
     blocks = va.blocks_count or 0
     sets = va.sets_count or 0
     receives = va.receives_count or 0
-    serves = va.serves_count or 0
+    # Derive serves from game_segments_json so it always matches the timeline band,
+    # regardless of when the video was processed or whether serves_count is stale.
+    segments = _load_json(va.game_segments_json, [])
+    serves = sum(1 for s in segments if s.get("game_state") == "service")
     return ActionStatsSchema(
         spikes=spikes,
         blocks=blocks,
@@ -275,11 +278,34 @@ def update_game_segment(
     seg["manually_corrected"] = True
     segments[segment_index] = seg
 
+    # Resync VideoMAE-based serves: strip old serve detections, inject one per service segment.
     detections = _load_json(va.detections_json, {})
+    for frame_key in list(detections.keys()):
+        detections[frame_key] = [
+            d for d in detections[frame_key]
+            if d.get("class_name", "").lower() != "serve"
+        ]
+        if not detections[frame_key]:
+            del detections[frame_key]
+
+    service_segs = [s for s in segments if s["game_state"] == "service"]
+    for s in service_segs:
+        frame_key = str(s["start_frame"])
+        if frame_key not in detections:
+            detections[frame_key] = []
+        detections[frame_key].append({
+            "class_name": "serve",
+            "confidence": round(min(s.get("confidence", 0.9), 0.95), 3),
+            "team": None,
+            "source": "videomae_segment",
+        })
+
     cross_val_flags = cross_validate_service(segments, detections, fps)
     rallies = group_rallies(segments, detections, fps)
 
     va.game_segments_json = segments
+    va.detections_json = detections
+    va.serves_count = len(service_segs)
     va.cross_validation_json = cross_val_flags
     va.rallies_json = rallies
     db.commit()
@@ -407,6 +433,15 @@ def get_rallies(video_id: int, db: Session = Depends(get_db)):
             for a, b in zip(seq, seq[1:]):
                 tm[a][b] += 1
         transition_matrix = {k: dict(v) for k, v in tm.items()}
+
+    # Attach inferred events to their rally (stored separately in inference_warnings_json).
+    inferred_all = _load_json(va.inference_warnings_json, [])
+    inferred_by_rally: Dict[int, list] = defaultdict(list)
+    for w in inferred_all:
+        if w.get("inferred") and w.get("rally_index") is not None:
+            inferred_by_rally[int(w["rally_index"])].append(w)
+    for rally in rallies:
+        rally["inferred_events"] = inferred_by_rally.get(rally.get("rally_index", -1), [])
 
     return {
         "video_id": video_id,

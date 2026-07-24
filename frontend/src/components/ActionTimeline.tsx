@@ -482,15 +482,26 @@ export function ActionTimeline({ videoId, onSeek, onFeedbackChange, onSegmentCor
     { total: 0 } as Record<string, number>,
   );
 
-  // Compute header stats
+  // Compute header stats — union of play+service intervals to avoid double-counting
+  // overlapping VideoMAE sliding windows (48-frame window, 32-frame stride)
   const headerStats = (() => {
     if (!segments) return null;
-    const stats = segments.segment_statistics;
-    const playDur = stats['play']?.total_duration_seconds ?? 0;
-    const serviceDur = stats['service']?.total_duration_seconds ?? 0;
-    const noPlayDur = stats['no-play']?.total_duration_seconds ?? 0;
-    const activeDur = playDur + serviceDur;
-    const totalDur = segments.duration_seconds || (activeDur + noPlayDur);
+    const totalDur = segments.duration_seconds;
+
+    const activeIntervals = segments.segments
+      .filter(s => s.game_state === 'play' || s.game_state === 'service')
+      .map(s => [s.timestamp_start, s.timestamp_end] as [number, number])
+      .sort((a, b) => a[0] - b[0]);
+
+    const merged: [number, number][] = [];
+    for (const [start, end] of activeIntervals) {
+      if (merged.length && start <= merged[merged.length - 1][1]) {
+        merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], end);
+      } else {
+        merged.push([start, end]);
+      }
+    }
+    const activeDur = merged.reduce((sum, [s, e]) => sum + (e - s), 0);
     const activePct = totalDur > 0 ? Math.round((activeDur / totalDur) * 100) : 0;
     return { activeDur, activePct };
   })();
@@ -972,8 +983,8 @@ export function ActionTimeline({ videoId, onSeek, onFeedbackChange, onSegmentCor
                 if (uiMode === 'simple') {
                   return (
                     <div key={action} className="legend-item">
-                      <span className="legend-icon" style={{ color: ACTION_COLORS[key as ActionKey] }}>
-                        <ActionIcon action={key} size={13} />
+                      <span className="legend-icon" style={{ background: ACTION_COLORS[key as ActionKey], borderRadius: 4, padding: '2px 3px', display: 'inline-flex', alignItems: 'center' }}>
+                        <ActionIcon action={key} size={13} color="white" />
                       </span>
                       <span className="legend-label">{action} ({count})</span>
                     </div>
@@ -994,8 +1005,8 @@ export function ActionTimeline({ videoId, onSeek, onFeedbackChange, onSegmentCor
                       });
                     }}
                   >
-                    <span className="legend-icon" style={{ color: ACTION_COLORS[key as ActionKey] }}>
-                      <ActionIcon action={key} size={13} />
+                    <span className="legend-icon" style={{ background: ACTION_COLORS[key as ActionKey], borderRadius: 4, padding: '2px 3px', display: 'inline-flex', alignItems: 'center' }}>
+                      <ActionIcon action={key} size={13} color="white" />
                     </span>
                     <span className="legend-label">{action} ({count})</span>
                   </div>

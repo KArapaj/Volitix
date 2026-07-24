@@ -15,12 +15,7 @@ video_crud = CRUDBase(Video)
 @router.get("/", status_code=status.HTTP_200_OK, response_model=List[VideoBaseSchema])
 async def get_all_videos(db: Session = Depends(get_db)):
     videos = video_crud.get_all(db)
-    if not videos:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="no video found.."
-        )
-    return videos
+    return videos or []
 
 
 @router.get("/{video_id}", status_code=status.HTTP_200_OK, response_model=VideoBaseSchema)

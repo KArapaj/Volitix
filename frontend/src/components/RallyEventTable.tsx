@@ -262,8 +262,8 @@ export function RallyEventTable({ videoId, onSeek, onFeedbackChange }: Props) {
                   </span>
                 ))}
                 <span className="ri-legend-item">
-                  <span className="ri-chip ret-chip--inferred">
-                    <ActionIcon action="spike" size={11} color="rgba(167,139,250,0.75)" />
+                  <span className="ri-chip ret-chip--inferred" style={{ background: 'rgba(139,92,246,0.35)' }}>
+                    <ActionIcon action="spike" size={11} color="white" />
                   </span>
                   <span className="ri-legend-label">inferred</span>
                 </span>
@@ -314,8 +314,8 @@ export function RallyEventTable({ videoId, onSeek, onFeedbackChange }: Props) {
                               title={`${cell.isInferred ? '[Inferred] ' : ''}${cell.action} at ${formatTime(cell.timestamp)}${cell.confidence > 0 ? ` — ${Math.round(cell.confidence * 100)}%` : ''}`}
                             >
                               {cell.isInferred ? (
-                                <span className="ret-cell-icon ret-cell-icon--inferred">
-                                  <ActionIcon action={cell.action} size={14} color="rgba(167,139,250,0.8)" />
+                                <span className="ret-cell-icon ret-cell-icon--inferred" style={{ background: 'rgba(139,92,246,0.35)' }}>
+                                  <ActionIcon action={cell.action} size={14} color="white" />
                                 </span>
                               ) : (
                                 <span className="ret-cell-icon" style={{ background: color }}>

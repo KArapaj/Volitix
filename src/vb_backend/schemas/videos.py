@@ -3,7 +3,6 @@ from typing import Optional
 from pydantic import BaseModel, ConfigDict
 
 
-# Shared properties
 class VideoCreateSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -16,3 +15,9 @@ class VideoCreateSchema(BaseModel):
 
 class VideoBaseSchema(VideoCreateSchema):
     id: int = None
+    filename: Optional[str] = None
+    width: Optional[int] = None
+    height: Optional[int] = None
+    fps: Optional[float] = None
+    duration: Optional[float] = None
+    file_size: Optional[int] = None

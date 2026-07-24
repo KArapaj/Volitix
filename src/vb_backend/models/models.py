@@ -176,22 +176,21 @@ class VideoJob(Base):
     video_id: Mapped[int] = Column(
         Integer, ForeignKey('video.id', ondelete="CASCADE"), nullable=False
     )
-    # status: pending | processing | completed | failed
-    status: Mapped[str] = Column(String(20), nullable=False, default="pending")
-    progress: Mapped[float] = Column(Float, nullable=False, default=0.0)
+    status: Mapped[str] = Column(String(50), nullable=False, default="pending")
+    progress: Mapped[int] = Column(Integer, nullable=False, default=0)
     error_message: Mapped[str] = Column(Text, nullable=True)
     started_at: Mapped[datetime] = Column(TIMESTAMP(timezone=True), nullable=True)
     completed_at: Mapped[datetime] = Column(TIMESTAMP(timezone=True), nullable=True)
-    created_at: Mapped[datetime] = Column(
+    created: Mapped[datetime] = Column(
         TIMESTAMP(timezone=True), nullable=False, server_default=func.now()
     )
-    updated_at: Mapped[datetime] = Column(
+    updated: Mapped[datetime] = Column(
         TIMESTAMP(timezone=True), default=None, onupdate=func.now()
     )
 
     @declared_attr
     def __tablename__(cls):
-        return "video_job"
+        return "videojob"
 
 
 class VideoAnalytics(Base):
@@ -200,10 +199,10 @@ class VideoAnalytics(Base):
     video_id: Mapped[int] = Column(
         Integer, ForeignKey('video.id', ondelete="CASCADE"), nullable=False, unique=True
     )
-    created_at: Mapped[datetime] = Column(
+    created: Mapped[datetime] = Column(
         TIMESTAMP(timezone=True), nullable=False, server_default=func.now()
     )
-    updated_at: Mapped[datetime] = Column(
+    updated: Mapped[datetime] = Column(
         TIMESTAMP(timezone=True), default=None, onupdate=func.now()
     )
 
@@ -231,7 +230,7 @@ class VideoAnalytics(Base):
 
     @declared_attr
     def __tablename__(cls):
-        return "video_analytics"
+        return "videoanalytics"
 
 
 class DetectionFeedback(Base):
@@ -242,17 +241,16 @@ class DetectionFeedback(Base):
     )
     frame: Mapped[int] = Column(Integer, nullable=False)
     original_action: Mapped[str] = Column(String(50), nullable=False)
-    # confirm | reject | relabel
     feedback_type: Mapped[str] = Column(String(20), nullable=False)
     corrected_action: Mapped[str] = Column(String(50), nullable=True)
     confidence: Mapped[float] = Column(Float, nullable=True)
-    created_at: Mapped[datetime] = Column(
+    created: Mapped[datetime] = Column(
         TIMESTAMP(timezone=True), nullable=False, server_default=func.now()
     )
 
     @declared_attr
     def __tablename__(cls):
-        return "detection_feedback"
+        return "detectionfeedback"
 
 
 class Rally(Base):
