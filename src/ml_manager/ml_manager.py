@@ -10,6 +10,10 @@ import numpy as np
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Union, Tuple
 
+# Repo root (parent of src/) — weights paths in ModelWeightsConfig are relative
+# to this, so model loading works regardless of the launch directory.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
 # Import model classes
 from .core import GameStateResult, VolleyballTracker
 from .visualization import VolleyballVisualizer
@@ -173,7 +177,7 @@ class MLManager:
         try:
             if self.weights_config.action_detection:
                 # Convert to absolute path
-                model_path = Path.cwd() / self.weights_config.action_detection
+                model_path = PROJECT_ROOT / self.weights_config.action_detection
                 self.action_detector = ActionDetectorModule(
                     model_path=str(model_path),
                     device=self.device
@@ -191,7 +195,7 @@ class MLManager:
         try:
             if self.weights_config.ball_detection:
                 # Convert to absolute path
-                model_path = Path.cwd() / self.weights_config.ball_detection
+                model_path = PROJECT_ROOT / self.weights_config.ball_detection
                 self.ball_detector = BallDetectorModule(
                     model_path=str(model_path),
                     device=self.device
@@ -209,7 +213,7 @@ class MLManager:
         try:
             if self.weights_config.court_detection:
                 # Convert to absolute path
-                model_path = Path.cwd() / self.weights_config.court_detection
+                model_path = PROJECT_ROOT / self.weights_config.court_detection
                 self.court_detector = CourtSegmentationModule(
                     model_path=str(model_path),
                     device=self.device
@@ -227,7 +231,7 @@ class MLManager:
         try:
             model_path = None
             if self.weights_config.player_detection:
-                model_path = Path.cwd() / self.weights_config.player_detection
+                model_path = PROJECT_ROOT / self.weights_config.player_detection
                 if not model_path.exists():
                     logger.warning(
                         f"Player model not found at {model_path}; falling back to "
@@ -279,7 +283,7 @@ class MLManager:
         """Initialize game state classification model."""
         try:
             if self.weights_config.game_status:
-                model_path = Path.cwd() / self.weights_config.game_status
+                model_path = PROJECT_ROOT / self.weights_config.game_status
                 self.game_state_detector = GameStatusClassifierModule(
                     model_path=model_path.as_posix(),
                     device=self.device

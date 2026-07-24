@@ -20,6 +20,7 @@ import cv2
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
+from ...core.config import UPLOADS_DIR
 from ...db.engine import get_db
 from ...models.models import Video, VideoAnalytics, VideoJob
 from ...workers.queue_config import enqueue_video_processing
@@ -28,7 +29,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 # Static-mounted directory (matches /videos/ static mount in app.py).
-UPLOAD_DIR = Path("uploads/videos")
+UPLOAD_DIR = UPLOADS_DIR / "videos"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -92,7 +93,9 @@ async def upload_video(
 
     # ── Create DB rows ────────────────────────────────────────────────
     video = Video(
-        path=str(dest_path).replace("\\", "/"),
+        # Stored root-relative so the DB stays portable across machines/checkouts;
+        # consumers resolve it via resolve_project_path().
+        path=f"uploads/videos/{stored_name}",
         filename=file.filename,
         file_size=size,
         width=meta["width"],

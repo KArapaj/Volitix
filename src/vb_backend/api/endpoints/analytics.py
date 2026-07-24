@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
+from ...core.config import UPLOADS_DIR, resolve_project_path
 from ...db.engine import get_db
 from ...models.models import DetectionFeedback, Video, VideoAnalytics
 from ...schemas.analytics import (
@@ -135,7 +136,7 @@ def get_action_timeline(video_id: int, db: Session = Depends(get_db)):
         (fb.frame, fb.original_action.lower()): fb for fb in feedbacks
     }
 
-    snapshot_dir = Path("uploads/snapshots") / str(video_id)
+    snapshot_dir = UPLOADS_DIR / "snapshots" / str(video_id)
 
     events: List[Dict] = []
     last_seen: Dict[str, int] = {}
@@ -646,12 +647,14 @@ def delete_analytics(video_id: int, db: Session = Depends(get_db)):
 
     # Best-effort filesystem cleanup — do not fail the request if files are gone.
     try:
-        if video.path and Path(video.path).exists():
-            Path(video.path).unlink()
+        if video.path:
+            video_file = resolve_project_path(video.path)
+            if video_file.exists():
+                video_file.unlink()
     except Exception as e:
         logger.warning("Failed to remove video file %s: %s", video.path, e)
 
-    snap_dir = Path("uploads/snapshots") / str(video_id)
+    snap_dir = UPLOADS_DIR / "snapshots" / str(video_id)
     if snap_dir.exists():
         try:
             for child in snap_dir.glob("*"):

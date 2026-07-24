@@ -18,6 +18,9 @@ except ImportError:
 
 from .logger import logger
 
+# Repo root (parent of src/) — default weights location is <root>/weights
+# regardless of the directory the process was launched from.
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 # Google Drive file ID for the complete weights ZIP file
 WEIGHTS_ZIP_DRIVE_ID = "1__zkTmGwZo2z0EgbJvC14I_3kOpgQx3o"
@@ -119,7 +122,7 @@ def download_all_models(weights_dir: Optional[Union[str, Path]] = None, force_do
         True if download and extraction was successful, False otherwise
     """
     if weights_dir is None:
-        weights_dir = Path.cwd() / "weights"
+        weights_dir = PROJECT_ROOT / "weights"
     else:
         weights_dir = Path(weights_dir)
     
@@ -189,7 +192,7 @@ def check_model_weights(weights_dir: Optional[Union[str, Path]] = None) -> Dict[
         Dictionary mapping model names to availability status
     """
     if weights_dir is None:
-        weights_dir = Path.cwd() / "weights"
+        weights_dir = PROJECT_ROOT / "weights"
     else:
         weights_dir = Path(weights_dir)
 

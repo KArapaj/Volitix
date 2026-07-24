@@ -25,6 +25,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from ml_manager.ml_manager import MLManager
 from ml_manager.enums import GameState
 
+from ..core.config import UPLOADS_DIR, resolve_project_path
+
 # Module-level singleton — loaded once, reused across all jobs in the same worker process
 _ml_manager: MLManager | None = None
 
@@ -1754,7 +1756,7 @@ def process_video_task(video_id: int, job_id: int, skill_level: int = 3, db_url:
             "served_filename": Path(video.path).name,
             "size_reduction_pct": 0.0,
         }
-        processing_path = video.path
+        processing_path = str(resolve_project_path(video.path))
         _court_x_offset = 0
         _court_y_offset = 0
 
@@ -1837,7 +1839,7 @@ def process_video_task(video_id: int, job_id: int, skill_level: int = 3, db_url:
         cap = cv2.VideoCapture(processing_path)
 
         # Create snapshot directory for annotated frame images
-        snapshot_dir = Path("uploads/snapshots") / str(video_id)
+        snapshot_dir = UPLOADS_DIR / "snapshots" / str(video_id)
         snapshot_dir.mkdir(parents=True, exist_ok=True)
         for old_snapshot in snapshot_dir.glob("*.jpg"):
             old_snapshot.unlink()

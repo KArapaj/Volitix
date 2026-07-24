@@ -45,6 +45,9 @@ def get_logger(name: str = "ml_manager", level: str = "INFO") -> logging.Logger:
         Configured logger instance
     """
     logger = logging.getLogger(name)
+    # Root logger may have handlers (e.g. norfair calls basicConfig) — without this
+    # every message would be emitted twice
+    logger.propagate = False
 
     # Don't add handlers if they already exist
     if logger.handlers:

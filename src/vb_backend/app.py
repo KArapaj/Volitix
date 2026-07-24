@@ -7,8 +7,6 @@ Schema evolution is managed by Alembic — `Base.metadata.create_all()` is NOT
 called here. Run `python -m alembic upgrade head` from the project root to
 bring a new database to the latest revision.
 """
-from pathlib import Path
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -27,7 +25,7 @@ from .api.endpoints import (
     upload,
     videos,
 )
-from .core.config import settings
+from .core.config import UPLOADS_DIR, settings
 
 
 app = FastAPI(title=settings.PROJECT_NAME)
@@ -59,11 +57,11 @@ app.include_router(videos.router, prefix="/api/videos", tags=["videos"])
 # ── Static file mounts ────────────────────────────────────────────────────────
 # Created at import time so the mount call below does not blow up on a fresh
 # checkout that has never run an upload.
-for _d in ("uploads/videos", "uploads/snapshots"):
-    Path(_d).mkdir(parents=True, exist_ok=True)
+for _d in (UPLOADS_DIR / "videos", UPLOADS_DIR / "snapshots"):
+    _d.mkdir(parents=True, exist_ok=True)
 
-app.mount("/videos", StaticFiles(directory="uploads/videos"), name="videos")
-app.mount("/snapshots", StaticFiles(directory="uploads/snapshots"), name="snapshots")
+app.mount("/videos", StaticFiles(directory=str(UPLOADS_DIR / "videos")), name="videos")
+app.mount("/snapshots", StaticFiles(directory=str(UPLOADS_DIR / "snapshots")), name="snapshots")
 
 
 # ── CORS ──────────────────────────────────────────────────────────────────────

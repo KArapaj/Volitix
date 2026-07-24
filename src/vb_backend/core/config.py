@@ -1,10 +1,23 @@
-from typing import List
+from pathlib import Path
+from typing import List, Union
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Repo root (parent of src/) — anchors every relative path so the app works
+# regardless of the directory uvicorn/the worker was launched from.
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+UPLOADS_DIR = PROJECT_ROOT / "uploads"
+
+
+def resolve_project_path(path: Union[str, Path]) -> Path:
+    """Resolve a possibly-relative path (e.g. a DB-stored `uploads/videos/x.mp4`)
+    against the project root. Absolute paths pass through unchanged."""
+    p = Path(path)
+    return p if p.is_absolute() else PROJECT_ROOT / p
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file='.env',
+        env_file=str(PROJECT_ROOT / '.env'),
         env_file_encoding='utf-8',
         extra='ignore',
     )
@@ -47,7 +60,13 @@ class Settings(BaseSettings):
         )
 
     def get_test_uri(self) -> str:
-        return self.TEST_DB_URL
+        url = self.TEST_DB_URL
+        prefix = "sqlite:///"
+        if url.startswith(prefix):
+            db_path = Path(url[len(prefix):])
+            if not db_path.is_absolute():
+                url = f"{prefix}{(PROJECT_ROOT / db_path).resolve().as_posix()}"
+        return url
 
     def get_db_uri(self) -> str:
         return self.get_test_uri() if self.MODE == "test" else self.get_development_db_uri()
