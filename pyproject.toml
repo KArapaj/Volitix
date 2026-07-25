@@ -13,7 +13,9 @@ dependencies = [
     "alembic>=1.18.3",
     "pydantic>=2.13.4",
     "pydantic-settings>=2.10.1",
-    "redis>=7.1.0",
+    # redis-py <8: v8 requires the HELLO handshake (Redis server >=6.0). The local
+    # dev server is Redis 5.0 (Windows fork), which redis-py 8 refuses to talk to.
+    "redis>=7.1,<8",
     "rq>=2.6.1",
     "loguru>=0.7.3",
     "groq>=1.1.2",
