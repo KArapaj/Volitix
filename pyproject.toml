@@ -20,9 +20,14 @@ dependencies = [
     # ── ML pipeline ──
     "torch==2.6.*",
     "torchvision==0.21.*",
-    "transformers>=4.57.3",
+    # transformers<5: v5 restructured VideoMAE attention (q_bias/v_bias -> split
+    # query/key/value biases). The fine-tuned game_state checkpoint uses the v4
+    # layout; loading it under v5 silently random-inits the attention biases and
+    # corrupts predictions. Keep on the 4.x line.
+    "transformers>=4.57.3,<5",
     "ultralytics>=8.3.237",
-    "opencv-python>=4.12.0",
+    # opencv<5: pin below the v5 major bump until the pipeline is validated on it.
+    "opencv-python>=4.12.0,<5",
     "numpy>=2.3",
     "norfair>=2.3.0",
     "scikit-learn>=1.8.0",
