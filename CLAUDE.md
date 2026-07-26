@@ -1,5 +1,11 @@
 # Volleyball Analytics
 
+## Current Direction (read these before proposing work)
+- `docs/design/logic-state.md` — the logic-state design (rules-as-inference layer); sequence C→A→B
+- `docs/design/team-attribution.md` — agreed team-attribution strategy (ball-possession spine, serve-anchored HMM); **design only, not implemented** — the jersey/spatial mechanism below is what currently runs
+- `docs/research/coaching-insights.md` + `docs/research/spike-serving-side-outcomes.md` — evidence base
+- Dissertation-era docs were archived to `_legacy/` (gitignored) — don't read them for current state
+
 ## Architecture
 - **Backend**: FastAPI app in `src/vb_backend/` with SQLAlchemy ORM (SQLite)
 - **Frontend**: React + TypeScript in `frontend/`, Vite dev server; API client in `frontend/src/services/api.ts`

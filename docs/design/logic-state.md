@@ -1,8 +1,8 @@
 # Design: The Logic State
 
 > **Status:** Design agreed (via grill session, 2026-07-25). Not yet implemented.
-> **Depends on:** two open items — *team-attribution strategy* and *schema definition* — resolved before build.
-> **Related:** [coaching-insights.md](../research/coaching-insights.md) · [spike-serving-side-outcomes.md](../research/spike-serving-side-outcomes.md)
+> **Depends on:** ~~two open items~~ — *team-attribution strategy* **resolved 2026-07-25** ([team-attribution.md](team-attribution.md)); *schema definition* (item A) now unblocked.
+> **Related:** [team-attribution.md](team-attribution.md) · [coaching-insights.md](../research/coaching-insights.md) · [spike-serving-side-outcomes.md](../research/spike-serving-side-outcomes.md)
 
 ---
 
@@ -83,24 +83,23 @@ This needs only the rally-winner sequence plus a starting rotation. The earlier 
 
 **In scope:** match state, action belief, rule-based error flagging, gap inference, rotation derivation, court-switch inference, a consistent detection schema.
 
-**Deferred — ball trajectory.** Not for compute reasons: the ball model **already runs and its output is already stored** (10,307 detections in video 96; 13,868 in video 97 — 68× more numerous than spikes, the densest signal in the pipeline, currently discarded as *"not counted as actions"*). Deferred by choice to keep the first version focused. It remains the strongest later addition: trajectory inflections reveal touches the action classifier missed, net crossings reveal possession changes, and where the ball is when a rally ends is an outcome signal **independent** of the serve-side rule.
+**~~Deferred~~ — ball trajectory.** *(Superseded 2026-07-25: un-deferred for team attribution — see [team-attribution.md](team-attribution.md).)* The ball model **already runs and its output is already stored** (10,307 detections in video 96; 13,868 in video 97 — 68× more numerous than spikes, the densest signal in the pipeline). Originally deferred by choice to keep the first version focused; the team-attribution grill measured 100% rally coverage and reversed the deferral — trajectory inflections (touches) and net crossings are now the *primary* possession/attribution signal. Still deferred from the ball's roster: rally-end ball position as an outcome signal independent of the serve-side rule.
 
 **Out of scope for now:** per-action success/failure attribution (kill/error). Blocked by spike recall and net-adjacent side assignment — revisit after detection recall improves.
 
 ## 6. Open items (must be resolved before building)
 
-### 6.1 Team-attribution strategy — **the linchpin**
-The whole design rests on *"which team did what action"*, and this is currently the weakest element:
-- Jersey-colour K-means covers only **24.6%** of detections
-- Geometric side assignment fails exactly where it matters (net-adjacent actions)
+### 6.1 Team-attribution strategy — **resolved 2026-07-25**
 
-**Proposed direction:** derive sides from the **rally grammar** rather than detecting them per action. The serve side is reliable (far from the net, cleanly separable), and possession alternation constrains everything downstream:
+Full design: **[team-attribution.md](team-attribution.md)**. Summary of the resolution:
 
-```
-serve(A) → receive(B) → set(B) → spike(B) → block(A) → ...
-```
+The original proposal here — propagate sides through the detected action sequence (grammar-primary) — was **rejected on evidence**: the grammar's inputs are the weakest signals in the pipeline (receive-flooded sequences, absent spikes, 67%-precise sets). The agreed design inverts it:
 
-Sides become an *inferred* property propagated through the sequence, with geometric evidence as a secondary signal where it is trustworthy. **This needs to be designed and validated — it is the next piece of work.**
+- **Ball-possession spine:** the already-stored ball trajectory (100% rally coverage, every processed frame) segments each rally into possession intervals via a serve-anchored two-state HMM, self-calibrated per video from serve→reception pairs. Actions inherit their interval's side; `block` inverts.
+- **Grammar demoted to verifier:** consistency checking and gap-finding (its measured strength), never side assignment.
+- **3-rung anchor ladder:** serve bbox → ball depth inside the VideoMAE service segment (+ match-state side-out prior) → unattributed. Measured: rung 2 rescues 100% of anchor-less rallies.
+- **Jersey = audit only; side IDs stored, team names bound at read time.**
+- Naive alternatives measured dead: per-touch thresholds (separation 0.32/0.40), Δy crossing thresholds (zero crossings in 46–68% of rallies, 10% alternation violations).
 
 ### 6.2 Human-in-the-loop tolerance — **resolved**
 The correction loop (`DetectionFeedback` + `GET/POST/DELETE /api/analytics/{id}/feedback`) already exists and is barely used (79 entries). Resolution: **the accuracy targets stand.** Correction is a safety net, not a licence to ship low accuracy — the feature is not advertised, and the goal is a standard at which it is rarely needed.
@@ -115,7 +114,8 @@ The correction loop (`DetectionFeedback` + `GET/POST/DELETE /api/analytics/{id}/
 | Accuracy rule (pre-registered) | ≥85% build as headline · 70–85% build with prominent confidence · **<70% park and pivot to court calibration** |
 | Model ambition | Rules-as-inference (probabilistic belief), not deterministic bookkeeping |
 | Schema primitive | **Detection-centric** with full provenance (team, time, ordering, predecessor/successor) |
-| Ball trajectory | Deferred (not on compute grounds — already computed) |
+| Ball trajectory | ~~Deferred~~ **Un-deferred 2026-07-25** — primary attribution signal ([team-attribution.md](team-attribution.md)); rally-end position as outcome signal still deferred |
+| Team attribution (2026-07-25) | **Ball-possession spine** — serve-anchored HMM over touch sequence; grammar = verifier; jersey = audit; side IDs + late binding ([team-attribution.md](team-attribution.md)) |
 | OCR method | OpenCV template matching — no new dependency, no runtime downloads |
 
 ## 8. Validation asset: broadcast scoreboards
