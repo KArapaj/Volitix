@@ -1,0 +1,118 @@
+{
+ "per_video": [
+  {
+   "video_id": 96,
+   "detected_rallies": 212,
+   "gt_rallies": 178,
+   "gt_rallies_clean": 178,
+   "over_segmentation": 1.191,
+   "serve_clusters": {
+    "centres": [
+     176.9,
+     531.3
+    ],
+    "gap": 354.4,
+    "spread": 517.8,
+    "separation_ratio": 0.684,
+    "n": 161
+   },
+   "binding_per_set": {
+    "0": {
+     "0": "R",
+     "1": "L"
+    },
+    "1": {
+     "0": "L",
+     "1": "R"
+    },
+    "2": {
+     "0": "R",
+     "1": "L"
+    },
+    "3": {
+     "0": "L",
+     "1": "R"
+    }
+   },
+   "binding_flips_between_sets": "3/3",
+   "coverage": {
+    "gt_matched_to_a_detected_rally": 178,
+    "gt_matched_pct": 100.0,
+    "gt_with_serve_bbox": 161,
+    "gt_with_serve_bbox_pct": 90.4,
+    "winner_resolved": 158,
+    "winner_resolved_pct": 88.8
+   },
+   "accuracy": {
+    "serve_side_n": 158,
+    "serve_side_correct": 153,
+    "serve_side_pct": 96.8,
+    "winner_n": 158,
+    "winner_correct": 153,
+    "winner_pct": 96.8,
+    "note": "winner == serve-side by algebra; not an independent validation"
+   }
+  },
+  {
+   "video_id": 97,
+   "detected_rallies": 177,
+   "gt_rallies": 136,
+   "gt_rallies_clean": 136,
+   "over_segmentation": 1.301,
+   "serve_clusters": {
+    "centres": [
+     373.7,
+     826.3
+    ],
+    "gap": 452.6,
+    "spread": 682.5,
+    "separation_ratio": 0.663,
+    "n": 101
+   },
+   "binding_per_set": {
+    "0": {
+     "0": "R",
+     "1": "L"
+    },
+    "1": {
+     "0": "L",
+     "1": "R"
+    },
+    "2": {
+     "0": "R",
+     "1": "L"
+    }
+   },
+   "binding_flips_between_sets": "2/2",
+   "coverage": {
+    "gt_matched_to_a_detected_rally": 136,
+    "gt_matched_pct": 100.0,
+    "gt_with_serve_bbox": 101,
+    "gt_with_serve_bbox_pct": 74.3,
+    "winner_resolved": 99,
+    "winner_resolved_pct": 72.8
+   },
+   "accuracy": {
+    "serve_side_n": 99,
+    "serve_side_correct": 87,
+    "serve_side_pct": 87.9,
+    "winner_n": 99,
+    "winner_correct": 87,
+    "winner_pct": 87.9,
+    "note": "winner == serve-side by algebra; not an independent validation"
+   }
+  }
+ ],
+ "aggregate": {
+  "winner_n": 257,
+  "winner_correct": 240,
+  "winner_pct": 93.39,
+  "gt_rallies_clean": 314,
+  "coverage_pct": 81.85,
+  "verdict": "BUILD as headline (>=85%)",
+  "caveats": [
+   "winner accuracy == serve-side accuracy by algebra",
+   "one cluster->column binding bit fitted per set; chance floor 50%"
+  ]
+ }
+}

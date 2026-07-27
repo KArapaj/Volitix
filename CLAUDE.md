@@ -4,7 +4,16 @@
 - `docs/design/logic-state.md` — the logic-state design (rules-as-inference layer); sequence C→A→B
 - `docs/design/team-attribution.md` — agreed team-attribution strategy (ball-possession spine, serve-anchored HMM); **design only, not implemented** — the jersey/spatial mechanism below is what currently runs
 - `docs/research/coaching-insights.md` + `docs/research/spike-serving-side-outcomes.md` — evidence base
+- `docs/research/scoreboard-ocr-ground-truth.md` — **item C DELIVERED (2026-07-26)**; next is the possession decoder (`src/vb_backend/logic/possession.py`)
 - Dissertation-era docs were archived to `_legacy/` (gitignored) — don't read them for current state
+
+## Ground Truth (evaluation/scoreboard/)
+- **314 rallies** of scoreboard-derived GT across videos 96 & 97 (winners, set boundaries, serving side, rotation zones)
+- ⚠️ The often-quoted **389 rallies is the *detected* count, not the true one** — the pipeline over-segments rallies by 19% (v96) / 30% (v97). Coverage computed per-detected-rally uses an inflated denominator
+- The burned-in overlay carries a **serving-side marker** (underscore under one score); verified = "side that just scored" on 309/309 score-increment transitions
+- The board never displays the 25th point (jumps `24-17` → `0-0`), so set-point rallies are recovered from the set counter and tagged `derivation="set_point"`
+- Serving-side→winner chain measured at **93.4% accuracy / 81.8% coverage** — see `docs/research/scoreboard-ocr-ground-truth.md`
+- ⚠️ `evaluation/video5_gt.csv` is NOT ground truth — system-seeded worksheet, no verdicts. Never evaluate against it
 
 ## Architecture
 - **Backend**: FastAPI app in `src/vb_backend/` with SQLAlchemy ORM (SQLite)
@@ -144,6 +153,11 @@ All analytics endpoints are prefixed `/api/analytics/{id}/`.
 - **Utilities**: `scripts/utils/` — diagnostics, demo, feedback export, player tracking
   - `demo.py`, `diagnose_model.py`, `export_feedback.py`, `players-tracking.py`
 - **Optimization**: `scripts/optimize/` — inference speed tests, model export
+- **Evaluation**: `scripts/evaluation/` — ground truth + accuracy measurement
+  - `scoreboard_ocr.py` — OCR the burned-in overlay → score timeline → rally GT (`scan`, `rallies`, `worksheet`)
+  - `build_digit_atlas.py` — rebuild/validate the 10 digit templates (`evaluation/scoreboard/atlas.npz`)
+  - `measure_serving_side.py` — score the serving-side→winner chain against GT
+  - `test_scoreboard_ocr.py` — stdlib `unittest` (no pytest in this project): `cd scripts/evaluation && python -m unittest`
 - **Notebooks**: `notebooks/` — Jupyter notebooks; shared helpers in `notebooks/shared/utils.py`
 
 ## Commands
