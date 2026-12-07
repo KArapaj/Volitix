@@ -504,6 +504,11 @@ def audit_timeline(reads: Sequence[ScoreboardRead], timeline: Sequence[TimelineE
 
 
 def video_paths(video_ids: Iterable[int]) -> dict[int, Path]:
+    # Check first: sqlite3.connect() would silently create an empty DB on a fresh
+    # checkout, and the query would then fail with OperationalError instead of the
+    # FileNotFoundError that callers (incl. the real-frame tests) treat as "no videos".
+    if not DB_PATH.exists():
+        raise FileNotFoundError(f"local database not found at {DB_PATH}")
     conn = sqlite3.connect(DB_PATH)
     try:
         ids = list(video_ids)
