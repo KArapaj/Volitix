@@ -11,14 +11,30 @@ jobs:
     name: Python lint (ruff)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install ruff
       # Critical errors only: syntax errors, undefined names, f-string issues.
       # The full style pass is a local concern; CI gates on what breaks at runtime.
       - run: ruff check src scripts run_worker.py --select E9,F63,F7,F82
+
+  evaluation-tests:
+    name: Scoreboard OCR tests (unittest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # The OCR harness needs only numpy + OpenCV: no model weights, no torch.
+      # The headless OpenCV build avoids the libGL system dependency on the runner.
+      - run: pip install "numpy>=2.3" "opencv-python-headless>=4.12,<5"
+      # 19 tests run on synthetic inputs and the committed digit atlas. The 3
+      # TestRealFrames tests need the local match videos and skip here.
+      - run: python -m unittest -v
+        working-directory: scripts/evaluation
 
   frontend-build:
     name: Frontend type-check + build
@@ -27,10 +43,10 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
