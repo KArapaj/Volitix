@@ -179,7 +179,8 @@ Then YOLO serves are replaced by one serve per VideoMAE service segment, then `g
 - **Notebooks**: `notebooks/` — Jupyter notebooks; shared helpers in `notebooks/shared/utils.py`
 
 ## Commands
-- Backend: `python -m uvicorn src.vb_backend.app:app --reload` from project root (bare `uvicorn` is not on PATH — no venv, system Python 3.13)
+- Backend: `python -m uvicorn src.vb_backend.app:app --reload` from project root
+- Python env: the gitignored `.venv/` in the project root (Python 3.13); it is the active interpreter in this workspace's shells (`VIRTUAL_ENV` is set), so `python`, `alembic` and `uvicorn` all resolve to it
 - Worker: `python run_worker.py`
 - Frontend: `cd frontend && npm run dev`
 - Migrations: `python -m alembic upgrade head` (empty or existing DB)
