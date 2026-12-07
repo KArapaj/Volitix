@@ -36,6 +36,27 @@ jobs:
       - run: python -m unittest -v
         working-directory: scripts/evaluation
 
+  migrations:
+    name: Alembic migration matches the ORM
+    runs-on: ubuntu-latest
+    env:
+      # A throwaway SQLite file, resolved against the repo root by Settings.
+      MODE: test
+      TEST_DB_URL: sqlite:///./ci_migrations.db
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # migrations/env.py imports only config, the DB engine and the ORM models.
+      # Versions are the ones pinned in requirements.lock.txt.
+      - run: pip install "alembic==1.18.5" "SQLAlchemy==2.0.51" "pydantic-settings==2.14.2" "loguru==0.7.3"
+      - run: python -m alembic upgrade head
+      # Fails if the migrated schema differs from the models (tables, columns, types, nullability).
+      - run: python -m alembic check
+      - run: python -m alembic downgrade base
+      - run: python -m alembic upgrade head
+
   frontend-build:
     name: Frontend type-check + build
     runs-on: ubuntu-latest

@@ -147,8 +147,10 @@ Then YOLO serves are replaced by one serve per VideoMAE service segment, then `g
 - Config: `alembic.ini` (project root), migrations in `src/vb_backend/migrations/`
 - `env.py` reads DB URL from `Settings` — no hardcoded connection strings
 - Uses `render_as_batch=True` for SQLite ALTER TABLE support
-- One revision: `0001_volitix_initial` (idempotent: inspects before creating)
-- ⚠️ **Known mismatch**: the migration creates `video_job` / `video_analytics` / `detection_feedback` (with `created_at`/`updated_at`) and never creates `video`, while the ORM maps `videojob` / `videoanalytics` / `detectionfeedback` (with `created`/`updated`). On an EMPTY DB, `upgrade head` gives a schema the API can't use. Fresh setup: `Base.metadata.create_all(engine)` then `alembic stamp head` (see README). The local dev DB already has the ORM names and is stamped at `0001`
+- One revision: `0001_volitix_initial` — creates all 11 ORM tables exactly as `models.py` declares them; idempotent (creates only missing tables, adds upload columns to an upstream `video` table); works offline (`--sql`)
+- CI (`migrations` job) runs `upgrade head` on an empty SQLite DB, then `alembic check`: **any model change without a matching new revision fails CI**
+- `0001` was rewritten in place on 2026-12-07 (it used to create `video_job` / `video_analytics` / `detection_feedback` with `created_at`/`updated_at` and no `video`). Same revision id, so the local dev DB (stamped `0001`) was not re-run
+- The local dev DB predates some model changes: `alembic check` against it reports 10 columns nullable that the ORM declares NOT NULL, and `video.filename` VARCHAR(255) vs 500. Harmless to the app, but `revision --autogenerate` against the dev DB will include them — review generated revisions
 - Commands:
   - `python -m alembic revision --autogenerate -m "description"` — generate migration
   - `python -m alembic upgrade head` — apply all pending migrations
@@ -173,14 +175,14 @@ Then YOLO serves are replaced by one serve per VideoMAE service segment, then `g
   - `measure_serving_side.py` — score the serving-side→winner chain against GT
   - `test_scoreboard_ocr.py` — 22 stdlib `unittest` tests (no pytest in this project): `cd scripts/evaluation && python -m unittest`. The 3 `TestRealFrames` tests skip without the local DB + videos (as in CI)
 - **Inherited tests**: `src/vb_backend/tests/` (34 upstream CRUD tests) — not maintained, not in CI; `tearDown` runs `drop_all` on the configured DB. NEVER run them against the dev DB
-- **CI**: `.github/workflows/ci.yml` — ruff (E9,F63,F7,F82), the OCR unit tests, frontend `npm ci && npm run build` (Node 24)
+- **CI**: `.github/workflows/ci.yml` — ruff (E9,F63,F7,F82), the OCR unit tests, the migration check (`upgrade head` + `alembic check` + downgrade/upgrade round trip on empty SQLite), frontend `npm ci && npm run build` (Node 24)
 - **Notebooks**: `notebooks/` — Jupyter notebooks; shared helpers in `notebooks/shared/utils.py`
 
 ## Commands
 - Backend: `python -m uvicorn src.vb_backend.app:app --reload` from project root (bare `uvicorn` is not on PATH — no venv, system Python 3.13)
 - Worker: `python run_worker.py`
 - Frontend: `cd frontend && npm run dev`
-- Migrations: `python -m alembic upgrade head` (existing DB only — see the migration mismatch above)
+- Migrations: `python -m alembic upgrade head` (empty or existing DB)
 - Demo: `python scripts/utils/demo.py`
 - Fresh Python env: `pip install --no-deps -r requirements.lock.txt` — a normal resolve (and `pip install -e .`) fails because `norfair==2.3.0` declares `numpy<2` while the lock pins numpy 2.4.4
 

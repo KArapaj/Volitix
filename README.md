@@ -73,9 +73,8 @@ pip install --no-deps -r requirements.lock.txt
 # 2. Configuration (defaults: SQLite file in the repo root, Redis on localhost:6379)
 cp .env.example .env
 
-# 3. Database schema (see Known issues: do not use `alembic upgrade head` on an empty DB yet)
-python -c "from src.vb_backend.db.engine import Base, engine; import src.vb_backend.models.models; Base.metadata.create_all(engine)"
-python -m alembic stamp head
+# 3. Database schema (creates every table; a no-op if already up to date)
+python -m alembic upgrade head
 
 # 4. Redis, if it is not already running
 redis-server
@@ -101,7 +100,6 @@ cd frontend && npm ci && npm run dev
 
 ### Known issues
 
-- **Alembic migration:** on an empty database, `alembic upgrade head` creates `video_job`, `video_analytics` and `detection_feedback`. The ORM expects `videojob`, `videoanalytics` and `detectionfeedback`, and the migration does not create the `video` table. The API therefore returns HTTP 500 until the schema is created as in step 3.
 - **Python packaging:** `pip install -e .` fails dependency resolution because of the `norfair`/numpy conflict above. Use the lockfile with `--no-deps`.
 - **Deletes on SQLite:** the tables declare `ON DELETE CASCADE`, but the engine never enables SQLite foreign keys. Deleting a video therefore leaves its job, analytics and feedback rows behind.
 
@@ -116,7 +114,7 @@ python -m unittest -v
 - 19 of them use synthetic inputs and the committed digit atlas. The 3 in `TestRealFrames` read frames from the two source match videos and skip when those videos are not available. In CI, 19 run and 3 skip.
 - **Inherited tests:** `src/vb_backend/tests/` holds 34 API tests for the original CRUD routers. They come unchanged from the upstream backend, are not maintained here, and are not run in CI. Their `tearDown` drops every table in the configured database, so never point them at a database you care about.
 
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every push and pull request to `main` with three jobs: ruff (syntax errors and undefined names), these unit tests, and the frontend type-check and production build.
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every push and pull request to `main` with four jobs: ruff (syntax errors and undefined names), these unit tests, a migration check (`alembic upgrade head` on an empty SQLite database, then `alembic check`, which fails if the migrated schema differs from the SQLAlchemy models, then a downgrade/upgrade round trip), and the frontend type-check and production build.
 
 ## API
 
