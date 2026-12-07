@@ -63,8 +63,8 @@ python scoreboard_ocr.py scan --videos 96 97       # full OCR re-scan; needs the
 These steps were tested from a fresh clone on Windows 11 with Python 3.13, Node 24 and Redis 5.0. You need Python 3.13 (the lockfile was generated on it), Node.js 22 or newer, and a Redis server. A CUDA GPU is recommended; without one the models run on the CPU.
 
 ```bash
-git clone https://github.com/KArapaj/Volitix-Volleyball-Analytics-Web-Application.git
-cd Volitix-Volleyball-Analytics-Web-Application
+git clone https://github.com/KArapaj/Volitix.git
+cd Volitix
 
 # 1. Python dependencies, in a virtualenv
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
